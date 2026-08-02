@@ -1,0 +1,91 @@
+# Named provider presets for goose-tui-poc.
+#
+# Use with:  cargo run -- --preset <name>
+# CLI flags (--provider, --model, --openai-host, --api-key) always override the preset.
+#
+# How keys work:
+#   - `key_env`  = name of an env var already holding the key (recommended; keeps keys out of files)
+#   - `key`      = literal key in this file (convenient but less secure — gitignore this file)
+#   - `env`      = any extra env vars to set on the goose child (headers, hosts, etc.)
+#
+# Model IDs verified against the live APIs (Aug 2026):
+#   DeepSeek: deepseek-v4-flash / deepseek-v4-pro (api.deepseek.com, 1M ctx, tool calls ✓)
+#   NVIDIA NIM: minimaxai/minimax-m3, meta/llama-3.3-70b-instruct, deepseek-ai/deepseek-v4-pro, ...
+#              (full list: curl https://integrate.api.nvidia.com/v1/models)
+#   OpenRouter: "openrouter/free" routes to free models; "openrouter/auto" = auto routing;
+#               or any model with a ":free" suffix, e.g. "google/gemma-4-31b-it:free"
+
+[openai]
+provider = "openai"
+key_env = "OPENAI_API_KEY"
+# model = "gpt-4o-mini"   # uncomment to pin a model (default: goose's provider default)
+
+[anthropic]
+provider = "anthropic"
+key_env = "ANTHROPIC_API_KEY"
+# model = "claude-sonnet-4-5"   # uncomment to pin a model
+
+[nvidia]
+# NVIDIA's model API (build.nvidia.com / NIM). Any model from
+# `curl https://integrate.api.nvidia.com/v1/models` works, e.g.:
+#   cargo run -- --preset nvidia --model meta/llama-3.3-70b-instruct
+provider = "openai"
+host = "https://integrate.api.nvidia.com"
+model = "minimaxai/minimax-m3"
+key_env = "NVIDIA_API_KEY"
+
+[nim]
+# alias for the older name
+provider = "openai"
+host = "https://integrate.api.nvidia.com"
+model = "minimaxai/minimax-m3"
+key_env = "NVIDIA_API_KEY"
+
+[deepseek]
+provider = "openai"
+host = "https://api.deepseek.com"
+model = "deepseek-v4-flash"
+key_env = "DEEPSEEK_API_KEY"
+
+# Same endpoint, thinking-tier model
+[deepseek-pro]
+provider = "openai"
+host = "https://api.deepseek.com"
+model = "deepseek-v4-pro"
+key_env = "DEEPSEEK_API_KEY"
+
+[openrouter]
+provider = "openrouter"
+model = "openrouter/free"
+key_env = "OPENROUTER_API_KEY"
+# also valid: "openrouter/auto", or any model + ":free" suffix
+
+[gemini]
+provider = "google"
+model = "gemini-2.5-pro"
+# key = "AIza你的key"             # <-- uncomment & fill (preferred)
+key_env = "GOOGLE_API_KEY"       #     or keep keys in env instead
+
+[google]
+# alias for the older name — use [gemini]
+provider = "google"
+model = "gemini-2.5-pro"
+key_env = "GOOGLE_API_KEY"
+
+[groq]
+provider = "groq"
+model = "llama-3.3-70b-versatile"
+key_env = "GROQ_API_KEY"
+
+[ollama]
+provider = "ollama"
+env = { OLLAMA_HOST = "http://localhost:11434" }
+# no model = auto-detect from `ollama list`; override with: --preset ollama --model <name>
+
+# Any local OpenAI-compatible server (vLLM, llama.cpp, LM Studio, ...)
+[local]
+provider = "openai"
+host = "http://localhost:8000"
+model = "qwen3-32b"
+# uncomment if your local server needs a key:
+# key_env = "LOCAL_API_KEY"

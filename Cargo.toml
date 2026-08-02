@@ -1,0 +1,17 @@
+[package]
+name = "copico"
+version = "0.1.0"
+edition = "2021"
+description = "Copico — a minimal agentic-coding IDE shell in Rust: a TUI over the Goose agent via the Agent Client Protocol (ACP)"
+
+[dependencies]
+agent-client-protocol = "1.0"
+goose-sdk = "0.1.0-alpha.1"
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "io-util", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["compat"] }
+toml = "0.8"
+
+[profile.dev]
+opt-level = 1
